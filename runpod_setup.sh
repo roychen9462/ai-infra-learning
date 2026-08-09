@@ -3,21 +3,8 @@ set -e
 
 echo "=== Starting RunPod dev environment ==="
 
-# --------------------------------------------------
-# Persistent cache
-# --------------------------------------------------
-mkdir -p /workspace/hf-cache
-
-export HF_HOME=/workspace/hf-cache
-export HF_HUB_CACHE=/workspace/hf-cache/hub
-
-# --------------------------------------------------
-# Runtime caches
-# Keep these on the 150GB runtime disk
-# --------------------------------------------------
-export UV_CACHE_DIR=/root/.cache/uv
-export PIP_CACHE_DIR=/root/.cache/pip
-export TRITON_CACHE_DIR=/root/.cache/triton
+# RunPod already configures persistent caches under /workspace/.cache.
+# Keep those defaults instead of overriding them here.
 
 # --------------------------------------------------
 # Hugging Face authentication
@@ -57,6 +44,18 @@ fi
 
 export PATH="$HOME/.local/bin:$PATH"
 
+# Install codex
+if ! command -v codex >/dev/null 2>&1; then
+    echo "Installing Codex CLI..."
+    curl -fsSL https://chatgpt.com/codex/install.sh | sh
+fi
+
+# Install muse code
+if ! command -v muse >/dev/null 2>&1; then
+    echo "Installing Muse Code..."
+    curl -fsSL https://dev.meta.ai/install.sh | bash
+fi
+
 # --------------------------------------------------
 # Workspace
 # --------------------------------------------------
@@ -64,8 +63,7 @@ mkdir -p /workspace/repos
 
 echo ""
 echo "=== Environment ==="
-echo "HF_HOME=$HF_HOME"
-echo "UV_CACHE_DIR=$UV_CACHE_DIR"
+echo "Cache configuration is provided by RunPod under /workspace/.cache"
 
 echo ""
 nvidia-smi
@@ -73,6 +71,8 @@ nvidia-smi
 echo ""
 python --version
 uv --version
+codex --version || true
+muse --version || true
 
 echo ""
 echo "=== RunPod dev environment ready ==="
